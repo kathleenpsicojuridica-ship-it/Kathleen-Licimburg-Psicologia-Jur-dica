@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psicologia Jurídica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://www.psicologiajuridica.com.br');
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #fdfbf7; /* Warm neutral background */
+            color: #3b0592;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Merriweather', serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .interactive-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-color: #3b0592; /* Teal-600 */
+        }
+        .active-tab {
+            border-bottom: 2px solid #3b0592;
+            color: #3b0592;
+            font-weight: bold;
+        }
+        .hidden-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <!-- Chosen Palette: Serene Justice - Warm Neutrals (#fdfbf7) with Teal/Slate Blue Accents for trust and professionalism. -->
+    <!-- Application Structure Plan:
+         1. Hero Section: Immediate professional identification and core value proposition (Protection/Justice).
+         2. Concept Section (Interactive Definition): Users click to toggle between the psychological definition and the legal basis of Parental Alienation.
+         3. Services Dashboard: A tabbed interface allowing users to explore the three main pillars (Evaluation, Assistance, Intervention) without overwhelming the page.
+         4. Value Visualization: A conceptual chart section visually representing "Why it is essential" (Impartiality, Validity, Protection) to break up text and engage visually.
+         5. Contact/Footer: Clear Call to Action.
+         Why: This structure guides the user from understanding the problem (AP) to seeing the solution (Services) and validating the choice (Value), ending with action. -->
+    <!-- Visualization & Content Choices:
+         1. "Impacto e Pilares" (Doughnut Chart):
+            - Goal: Visualize the holistic approach of the psychologist.
+            - Method: Chart.js Doughnut.
+            - Interaction: Hover to see descriptions of "Técnica", "Imparcialidade", "Proteção".
+            - Justification: Adds visual weight to the abstract benefits described in the text.
+         2. Services Tabs:
+            - Goal: Organize detailed text about services.
+            - Method: JS-controlled tab switching.
+            - Interaction: Click to reveal content.
+            - Justification: Reduces cognitive load compared to a long list.
+         3. Card UI:
+            - Goal: Make the definition of AP digestible.
+            - Method: HTML/Tailwind styling.
+            - Interaction: Hover effects.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased selection:bg-teal-200 selection:text-teal-900">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-sm border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <span class="text-2xl text-teal-700 font-bold"> Psicóloga Jurídica Kathleen Licimburg</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#sobre" class="text-slate-600 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Sobre a AP</a>
+                    <a href="#servicos" class="text-slate-600 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Serviços</a>
+                    <a href="#essencial" class="text-slate-600 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Por que Contratar</a>
+                    <a href="#contato" class="bg-teal-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-teal-700 transition-colors shadow-sm">Fale Comigo</a>
+                </div>
+                <!-- Mobile menu button placeholder logic implemented in JS below -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-teal-600 focus:outline-none p-2">
+                        <span class="text-2xl">☰</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#sobre" class="block px-3 py-2 text-base font-medium text-slate-700 hover:text-teal-600 hover:bg-slate-50 rounded-md">Sobre a AP</a>
+                <a href="#servicos" class="block px-3 py-2 text-base font-medium text-slate-700 hover:text-teal-600 hover:bg-slate-50 rounded-md">Serviços</a>
+                <a href="#essencial" class="block px-3 py-2 text-base font-medium text-slate-700 hover:text-teal-600 hover:bg-slate-50 rounded-md">Por que Contratar</a>
+                <a href="#contato" class="block px-3 py-2 text-base font-medium text-teal-700 font-bold hover:bg-teal-50 rounded-md">Agendar Consulta</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-slate-50 to-teal-50/30">
+        <div class="max-w-5xl mx-auto text-center">
+            <span class="inline-block px-4 py-1 rounded-full bg-teal-100 text-teal-800 text-sm font-semibold mb-6 tracking-wide uppercase">Psicologia Jurídica & Alienação Parental</span>
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-slate-800 mb-6 leading-tight">
+                Cuidado e Justiça para <span class="text-teal-600 relative inline-block">
+                    Sua Família
+                    <span class="absolute bottom-1 left-0 w-full h-2 bg-teal-200/50 -z-10 rounded-sm"></span>
+                </span>
+            </h1>
+            <p class="text-xl text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                Especialista em perícia e acompanhamento focado no melhor interesse da criança. Protegendo o bem-estar emocional e garantindo direitos em momentos decisivos.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#contato" class="px-8 py-3 bg-teal-600 text-white rounded-lg font-semibold hover:bg-teal-700 transition-all shadow-md text-center hover:shadow-lg transform hover:-translate-y-0.5">
+                    Agende uma Consulta Inicial
+                </a>
+                <a href="#sobre" class="px-8 py-3 bg-white text-teal-700 border border-teal-200 rounded-lg font-semibold hover:bg-teal-50 transition-all shadow-sm text-center">
+                    Entenda a Alienação Parental
+                </a>
+            </div>
+            <div class="mt-8 text-sm text-slate-500">
+                <strong>CRP:</strong> 06/124707
+            </div>
+        </div>
+    </header>
+
+    <!-- Section: Understanding AP -->
+    <section id="sobre" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4"> Entendendo a Alienação Parental</h2>
+                <p class="text-slate-600 max-w-3xl mx-auto">
+                    A informação é o primeiro passo para a proteção. Abaixo, explore os aspectos psicológicos e legais deste tema complexo.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Card 1: Definition -->
+                <div class="glass-panel p-8 rounded-xl border-l-4 border-teal-500 interactive-card">
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="p-3 bg-teal-100 rounded-full text-teal-600 text-xl font-bold">🧠</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">O que é?</h3>
+                            <p class="text-sm text-slate-500 uppercase tracking-wide font-semibold mt-1">Abuso Emocional Grave</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        A Alienação Parental (AP) ocorre quando um genitor manipula a criança para romper os laços afetivos com o outro. Não é apenas um afastamento natural; é uma <strong>violência psicológica</strong> com sérias consequências para o desenvolvimento e o bem-estar emocional da criança.
+                    </p>
+                </div>
+
+                <!-- Card 2: Legal Basis -->
+                <div class="glass-panel p-8 rounded-xl border-l-4 border-slate-400 interactive-card">
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="p-3 bg-slate-100 rounded-full text-slate-600 text-xl font-bold">⚖️</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">Base Legal</h3>
+                            <p class="text-sm text-slate-500 uppercase tracking-wide font-semibold mt-1">Lei Federal n° 12.318/2010</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        No Brasil, a AP é reconhecida por lei. A legislação visa proteger a criança e punir atos que firam o direito fundamental à convivência familiar saudável. A identificação técnica correta é crucial para a aplicação da lei.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Services Dashboard -->
+    <section id="servicos" class="py-16 bg-slate-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">🔎 Meu Trabalho e Foco</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">
+                    Atuo com rigor técnico e científico para subsidiar decisões judiciais e proteger a saúde mental dos envolvidos. Explore as áreas de atuação abaixo.
+                </p>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex flex-wrap justify-center border-b border-slate-200 mb-8" id="services-tabs">
+                <button onclick="switchTab('eval')" id="tab-eval" class="active-tab px-6 py-3 text-lg font-medium text-slate-500 hover:text-teal-600 focus:outline-none transition-colors">
+                    Avaliação Judicial
+                </button>
+                <button onclick="switchTab('assist')" id="tab-assist" class="px-6 py-3 text-lg font-medium text-slate-500 hover:text-teal-600 focus:outline-none transition-colors">
+                    Assistência Técnica
+                </button>
+                <button onclick="switchTab('interv')" id="tab-interv" class="px-6 py-3 text-lg font-medium text-slate-500 hover:text-teal-600 focus:outline-none transition-colors">
+                    Intervenção
+                </button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="min-h-[300px] bg-white rounded-2xl p-8 shadow-sm">
+                
+                <!-- Content: Avaliação -->
+                <div id="content-eval" class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-4">Avaliação Psicológica Judicial</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-teal-500 mr-3 mt-1">✓</span>
+                                <span class="text-slate-700">Realização de estudos psicossociais aprofundados.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-teal-500 mr-3 mt-1">✓</span>
+                                <span class="text-slate-700">Avaliações técnicas detalhadas da dinâmica familiar.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-teal-500 mr-3 mt-1">✓</span>
+                                <span class="text-slate-700">Produção de <strong>Laudos e Pareceres Psicológicos</strong> fundamentados para subsidiar a decisão de juízes.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-teal-50 rounded-xl p-6 border border-teal-100">
+                        <p class="italic text-teal-800 text-lg">
+                            "O objetivo é fornecer ao juiz uma visão clara e técnica da realidade psicológica da criança, além das alegações das partes."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Content: Assistência -->
+                <div id="content-assist" class="hidden-content grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-4">Assistência Técnica em Processos</h3>
+                        <p class="text-slate-600 mb-4 font-medium">Suporte Estratégico ao Advogado e Cliente</p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-teal-500 mr-3 mt-1">✓</span>
+                                <span class="text-slate-700">Análise crítica e científica de laudos periciais já existentes nos autos.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-teal-500 mr-3 mt-1">✓</span>
+                                <span class="text-slate-700">Formulação de quesitos técnicos estratégicos.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-teal-500 mr-3 mt-1">✓</span>
+                                <span class="text-slate-700">Acompanhamento rigoroso de todas as etapas da perícia oficial.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-indigo-50 rounded-xl p-6 border border-indigo-100">
+                        <p class="italic text-indigo-800 text-lg">
+                            "Garanta que o contraditório seja exercido também na esfera técnica, evitando interpretações equivocadas."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Content: Intervenção -->
+                <div id="content-interv" class="hidden-content grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-4">Intervenção e Acompanhamento</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-teal-500 mr-3 mt-1">✓</span>
+                                <span class="text-slate-700">Acompanhamento terapêutico focado na criança vítima de AP.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-teal-500 mr-3 mt-1">✓</span>
+                                <span class="text-slate-700">Restabelecimento de vínculos rompidos de forma segura.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-teal-500 mr-3 mt-1">✓</span>
+                                <span class="text-slate-700">Orientações psicoeducativas para pais e advogados sobre manejo de conflitos.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-amber-50 rounded-xl p-6 border border-amber-100">
+                        <p class="italic text-amber-800 text-lg">
+                            "O foco final é sempre a saúde mental e o futuro da criança, minimizando os danos do litígio."
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Why Essential (Visual Data) -->
+    <section id="essencial" class="py-16 bg-white overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                
+                <!-- Text Content -->
+                <div class="order-2 lg:order-1">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-6">📞 Por Que é Essencial?</h2>
+                    <div class="space-y-6">
+                        <div class="group cursor-default">
+                            <h4 class="text-lg font-bold text-teal-700 group-hover:text-teal-500 transition-colors">1. Técnica e Imparcialidade</h4>
+                            <p class="text-slate-600 mt-1">Visão técnica que vai além da narrativa dos pais, focada no que a criança expressa (verbal e não verbalmente).</p>
+                        </div>
+                        <div class="group cursor-default">
+                            <h4 class="text-lg font-bold text-teal-700 group-hover:text-teal-500 transition-colors">2. Rigor e Conformidade Legal</h4>
+                            <p class="text-slate-600 mt-1">Documentos que seguem estritamente o Código de Processo Civil e o Código de Ética, constituindo provas robustas.</p>
+                        </div>
+                        <div class="group cursor-default">
+                            <h4 class="text-lg font-bold text-teal-700 group-hover:text-teal-500 transition-colors">3. Proteção à Criança</h4>
+                            <p class="text-slate-600 mt-1">Contribuição ativa para interromper o ciclo de violência emocional.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualization Container -->
+                <div class="order-1 lg:order-2">
+                    <div class="bg-slate-50 p-6 rounded-2xl shadow-inner">
+                        <h3 class="text-center text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Os Pilares da Atuação</h3>
+                        <!-- Chart Container with strict styling -->
+                        <div class="chart-container">
+                            <canvas id="pillarsChart"></canvas>
+                        </div>
+                        <p class="text-center text-xs text-slate-400 mt-4 italic">Representação conceitual dos focos de atuação</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA / Contact Section -->
+    <footer id="contato" class="bg-slate-800 text-white py-16">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold mb-6 font-serif">Não enfrente este momento sozinho</h2>
+            <p class="text-slate-300 text-lg mb-8 max-w-2xl mx-auto">
+                Diante de suspeitas de Alienação Parental ou em disputas de guarda, a decisão judicial é crucial para o futuro da criança. Garanta a segurança de uma avaliação técnica.
+            </p>
+            
+            <div class="bg-slate-700/50 backdrop-blur rounded-xl p-8 max-w-lg mx-auto border border-slate-600 shadow-2xl">
+                <h3 class="text-xl font-bold text-teal-400 mb-6">Agende uma Consulta Inicial</h3>
+                
+                <div class="space-y-4 text-left">
+                    <div class="flex items-center space-x-4">
+                        <span class="bg-slate-800 p-2 rounded-lg text-teal-400">✉️</span>
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase">E-mail</p>
+                            <a href="mailto: "kathleenpsicojuridica@gmail.com" class="text-white hover:text-teal-300 transition-colors font-medium">kathleenpsicojuridica@gmail.com</a>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <span class="bg-slate-800 p-2 rounded-lg text-teal-400">📱</span>
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase">Telefone / WhatsApp</p>
+                            <a href="tel: (11) 94450-7606" class="text-white hover:text-teal-300 transition-colors font-medium"> + 55 (11) 94450-7606</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <span class="bg-slate-800 p-2 rounded-lg text-teal-400">🌐</span>
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase">Instagram / Site</p>
+                            <a href="#" class="text-white hover:text-teal-300 transition-colors font-medium"> @psikathleenlicimburg</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-600">
+                    <button class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-4 rounded transition duration-200">
+                        Entrar em Contato
+                    </button>
+                </div>
+            </div>
+            
+            <p class="mt-12 text-slate-500 text-sm">© 2025 Psicóloga Kathleen Licimburg. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // State Management
+        const state = {
+            currentTab: 'eval',
+            mobileMenuOpen: false
+        };
+
+        // DOM Elements
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const tabs = {
+            eval: document.getElementById('tab-eval'),
+            assist: document.getElementById('tab-assist'),
+            interv: document.getElementById('tab-interv')
+        };
+        const contents = {
+            eval: document.getElementById('content-eval'),
+            assist: document.getElementById('content-assist'),
+            interv: document.getElementById('content-interv')
+        };
+
+        // Navigation Logic: Mobile Menu Toggle
+        mobileMenuBtn.addEventListener('click', () => {
+            state.mobileMenuOpen = !state.mobileMenuOpen;
+            if(state.mobileMenuOpen) {
+                mobileMenu.classList.remove('hidden');
+            } else {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+
+        // Tab Switching Logic
+        window.switchTab = function(tabName) {
+            // Update State
+            state.currentTab = tabName;
+
+            // Reset all tabs styling
+            Object.values(tabs).forEach(tab => {
+                tab.classList.remove('active-tab', 'text-teal-600');
+                tab.classList.add('text-slate-500');
+            });
+
+            // Highlight active tab
+            tabs[tabName].classList.add('active-tab', 'text-teal-600');
+            tabs[tabName].classList.remove('text-slate-500');
+
+            // Hide all content
+            Object.values(contents).forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('hidden-content'); // Remove animation class to reset
+                content.style.display = 'none';
+            });
+
+            // Show active content
+            const activeContent = contents[tabName];
+            activeContent.style.display = 'grid'; // Restore grid layout
+            activeContent.classList.add('hidden-content'); // Add animation class
+            activeContent.classList.remove('hidden');
+        };
+
+        // Chart Initialization (Chart.js)
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('pillarsChart').getContext('2d');
+            
+            // Data derived from the "Why it is essential" section to visualize the balance of services
+            const pillarsData = {
+                labels: ['Imparcialidade Técnica', 'Rigor Jurídico', 'Proteção da Criança'],
+                datasets: [{
+                    label: 'Foco da Atuação',
+                    data: [33, 33, 34], // Equal weight conceptual distribution
+                    backgroundColor: [
+                        'rgba(20, 184, 166, 0.8)', // Teal-500
+                        'rgba(71, 85, 105, 0.8)',  // Slate-600
+                        'rgba(245, 158, 11, 0.8)'  // Amber-500
+                    ],
+                    borderColor: [
+                        'rgba(20, 184, 166, 1)',
+                        'rgba(71, 85, 105, 1)',
+                        'rgba(245, 158, 11, 1)'
+                    ],
+                    borderWidth: 1,
+                    hoverOffset: 10
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: pillarsData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Important for the container constraints
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: "'Lato', sans-serif",
+                                    size: 12
+                                },
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                            titleFont: { family: "'Merriweather', serif" },
+                            bodyFont: { family: "'Lato', sans-serif" },
+                            callbacks: {
+                                label: function(context) {
+                                    const labels = [
+                                        "Análise além da narrativa dos pais",
+                                        "Laudos robustos conforme o CPC",
+                                        "Interrupção do ciclo de violência"
+                                    ];
+                                    return labels[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%', // Makes the doughnut thinner/more elegant
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
